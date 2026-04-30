@@ -5,6 +5,7 @@ import merchantRoutes from './merchant.js';
 import productRoutes from './product.js';
 import addressRoutes from './address.js';
 import cartRoutes from './cart.js';
+import orderRoutes from './order.js';
 
 const router = Router();
 
@@ -14,6 +15,7 @@ router.use('/merchants', merchantRoutes);
 router.use('/products', productRoutes);
 router.use('/addresses', addressRoutes);
 router.use('/cart', cartRoutes);
+router.use('/orders', orderRoutes);
 
 // 健康检查
 router.get('/health', (req, res) => {
