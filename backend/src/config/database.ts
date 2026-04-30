@@ -1,0 +1,18 @@
+import pg from 'pg';
+import { config } from 'dotenv';
+
+config();
+
+export const pool = new pg.Pool({
+  connectionString: process.env.DATABASE_URL,
+});
+
+export async function query<T>(text: string, params?: unknown[]): Promise<T[]> {
+  const result = await pool.query(text, params);
+  return result.rows as T[];
+}
+
+export async function queryOne<T>(text: string, params?: unknown[]): Promise<T | null> {
+  const result = await pool.query(text, params);
+  return result.rows[0] as T ?? null;
+}
