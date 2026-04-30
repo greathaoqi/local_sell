@@ -1,9 +1,19 @@
 import { Router } from 'express';
 import authRoutes from './auth.js';
+import categoryRoutes from './category.js';
+import merchantRoutes from './merchant.js';
+import productRoutes from './product.js';
+import addressRoutes from './address.js';
+import cartRoutes from './cart.js';
 
 const router = Router();
 
 router.use('/auth', authRoutes);
+router.use('/categories', categoryRoutes);
+router.use('/merchants', merchantRoutes);
+router.use('/products', productRoutes);
+router.use('/addresses', addressRoutes);
+router.use('/cart', cartRoutes);
 
 // 健康检查
 router.get('/health', (req, res) => {
