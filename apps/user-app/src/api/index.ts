@@ -1,4 +1,4 @@
-const BASE_URL = 'http://localhost:3000/api'
+const BASE_URL = 'http://192.168.20.56:9000/api'
 
 interface ApiResponse<T = unknown> {
   success: boolean

@@ -12,15 +12,11 @@ docker-compose up -d
 
 # 查看服务状态
 docker-compose ps
-
-# 查看日志
-docker-compose logs -f postgres
 ```
 
 服务启动后：
 - PostgreSQL: `localhost:5432` (用户名/密码: postgres/postgres)
 - Redis: `localhost:6379`
-- 数据库会自动执行初始化脚本
 
 ### 2. 安装依赖
 
@@ -34,7 +30,7 @@ pnpm install
 pnpm dev:backend
 ```
 
-后端API运行在 http://localhost:3000
+后端API运行在 http://192.168.20.56:9000 (局域网可访问)
 
 ### 4. 启动前端服务
 
@@ -45,7 +41,7 @@ pnpm dev:user
 # 商家端小程序
 pnpm dev:merchant
 
-# 管理后台
+# 管理后台 (局域网可访问)
 pnpm dev:admin
 ```
 
