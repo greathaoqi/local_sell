@@ -73,8 +73,8 @@ async function start() {
     await connectRedis();
 
     // 启动HTTP服务器
-    server.listen(env.port, () => {
-      console.log(`Server running on port ${env.port}`);
+    server.listen(env.port, '127.0.0.1', () => {
+      console.log(`Server running at http://127.0.0.1:${env.port}`);
       console.log(`Environment: ${env.nodeEnv}`);
     });
   } catch (error) {
