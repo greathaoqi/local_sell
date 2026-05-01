@@ -1,89 +1,65 @@
-# Requirements: 同城生活服务平台（Eleme Local）
+# Requirements: 同城生活服务平台 (v1.1)
 
-**Defined:** 2026-04-30
+**Defined:** 2026-05-01
+**Milestone:** v1.1 产品演示就绪版
 **Core Value:** 用户能快速下单同城服务，商家能高效接单履约，平台能运营管理
 
-## v1 Requirements
+## v1.1 Requirements
 
-### AUTH - 认证授权
+### UI - UI现代化
 
-- [ ] **AUTH-01**: 用户可通过微信授权一键登录
-- [ ] **AUTH-02**: 商家可通过手机号+验证码登录
-- [ ] **AUTH-03**: 管理员可通过账号密码登录后台
-- [ ] **AUTH-04**: 登录态持久化，支持Token刷新
+- [ ] **UI-01**: 首页包含轮播Banner（至少3张）
+- [ ] **UI-02**: 首页金刚区分类入口（8个分类图标）
+- [ ] **UI-03**: 商家卡片瀑布流布局（带距离、评分、配送费）
+- [ ] **UI-04**: 商家详情页顶部店铺头图展示
+- [ ] **UI-05**: 商家详情页商品分组Tab切换
+- [ ] **UI-06**: 商家详情页底部购物车浮层（显示数量和金额）
+- [ ] **UI-07**: 订单列表卡片式设计（商家信息、商品摘要、状态）
+- [ ] **UI-08**: 订单详情时间轴状态追踪展示
+- [ ] **UI-09**: 统一品牌色彩体系（主色#1890ff，辅助色#ff9500）
+- [ ] **UI-10**: 骨架屏加载占位组件（首页、列表页）
+- [ ] **UI-11**: 下拉刷新动效
+- [ ] **UI-12**: 空状态页面（无订单、无地址、无搜索结果）
 
-### USER - 用户端功能
+### UX - 功能体验
 
-- [ ] **USER-01**: 用户可浏览首页推荐商家和服务
-- [ ] **USER-02**: 用户可搜索商家、商品、服务
-- [ ] **USER-03**: 用户可查看商家详情（商品、评价、资质）
-- [ ] **USER-04**: 用户可浏览商品分类和商品详情
-- [ ] **USER-05**: 用户可添加商品到购物车
-- [ ] **USER-06**: 用户可提交订单并选择配送地址
-- [ ] **USER-07**: 用户可进行模拟支付
-- [ ] **USER-08**: 用户可查看订单状态和配送进度
-- [ ] **USER-09**: 用户可对订单进行评价
-- [ ] **USER-10**: 用户可管理收货地址
-- [ ] **USER-11**: 用户可预约家政保洁服务
+- [ ] **UX-01**: 自动获取用户当前位置（微信定位API）
+- [ ] **UX-02**: 商家列表按距离排序显示
+- [ ] **UX-03**: 搜索历史记录保存和展示
+- [ ] **UX-04**: 热门搜索词展示（后台可配置）
+- [ ] **UX-05**: 商品规格选择弹窗（规格、数量）
+- [ ] **UX-06**: 订单备注输入功能
+- [ ] **UX-07**: 订单状态实时推送展示（Socket.io前端集成）
+- [ ] **UX-08**: 评价星级选择组件
+- [ ] **UX-09**: 评价文字输入（最多200字）
+- [ ] **UX-10**: 评价图片上传（最多3张）
+- [ ] **UX-11**: 商家端新订单语音提醒
+- [ ] **UX-12**: 商家端订单一键接单按钮
 
-### MERCH - 商家端功能
+### DATA - 演示数据
 
-- [ ] **MERCH-01**: 商家可申请入驻（提交资质信息）
-- [ ] **MERCH-02**: 商家可管理店铺信息（营业时间、配送范围）
-- [ ] **MERCH-03**: 商家可管理商品分类
-- [ ] **MERCH-04**: 商家可上下架商品
-- [ ] **MERCH-05**: 商家可接收并处理订单（接单、拒单、完成）
-- [ ] **MERCH-06**: 商家可查看订单列表和详情
-- [ ] **MERCH-07**: 商家可查看经营数据看板（营业额、订单量）
-- [ ] **MERCH-08**: 商家可管理营业状态（营业中/休息中）
+- [ ] **DATA-01**: 演示数据Seeder脚本
+- [ ] **DATA-02**: 10个商家数据（美食4、超市2、生鲜2、家政2）
+- [ ] **DATA-03**: 每个商家5-10个商品数据（含图片URL、规格）
+- [ ] **DATA-04**: 商家地理位置数据（杭州真实坐标）
+- [ ] **DATA-05**: 服务类目和项目数据
+- [ ] **DATA-06**: 模拟订单数据（覆盖pending→completed各状态）
+- [ ] **DATA-07**: 演示账号说明文档更新
 
-### ADMIN - 平台管理后台
+### PERF - 性能优化
 
-- [ ] **ADMIN-01**: 管理员可审核商家入驻申请
-- [ ] **ADMIN-02**: 管理员可查看和管理所有订单
-- [ ] **ADMIN-03**: 管理员可管理商家（启用/禁用）
-- [ ] **ADMIN-04**: 管理员可查看平台数据统计
-- [ ] **ADMIN-05**: 管理员可管理服务类目
-- [ ] **ADMIN-06**: 管理员可处理用户投诉
+- [ ] **PERF-01**: 商家列表图片懒加载
+- [ ] **PERF-02**: 长列表虚拟滚动优化
+- [ ] **PERF-03**: 支付成功页动画反馈
+- [ ] **PERF-04**: 分类数据本地缓存
+- [ ] **PERF-05**: 商家列表本地缓存（5分钟有效）
+- [ ] **PERF-06**: 弱网提示和重试机制
 
-### ORDER - 订单系统
+### SHARE - 分享功能
 
-- [ ] **ORDER-01**: 订单创建、支付、取消、完成状态流转
-- [ ] **ORDER-02**: 订单超时自动取消
-- [ ] **ORDER-03**: 订单实时状态推送（Socket.io）
-- [ ] **ORDER-04**: 订单配送距离计算（腾讯地图API）
-
-### PAY - 支付系统
-
-- [ ] **PAY-01**: 模拟支付流程（创建、确认、回调）
-- [ ] **PAY-02**: 支付状态查询
-- [ ] **PAY-03**: 支付记录和流水
-
-### SERVICE - 家政服务
-
-- [ ] **SERV-01**: 服务项目展示和分类
-- [ ] **SERV-02**: 服务预约下单
-- [ ] **SERV-03**: 服务订单管理
-- [ ] **SERV-04**: 服务人员展示（可选）
-
-## v2 Requirements
-
-Deferred to future release.
-
-### NOTIF - 消息通知
-
-- **NOTIF-01**: 小程序模板消息推送
-- **NOTIF-02**: 短信通知
-
-### COUPON - 优惠券
-
-- **COUP-01**: 优惠券发放和领取
-- **COUP-02**: 优惠券核销
-
-### SETTLE - 结算系统
-
-- **SETT-01**: 商家账单生成
-- **SETT-02**: 商家提现申请
+- [ ] **SHARE-01**: 分享商家功能（微信分享卡片）
+- [ ] **SHARE-02**: 分享商品功能
+- [ ] **SHARE-03**: 分享订单功能
 
 ## Out of Scope
 
@@ -92,59 +68,59 @@ Deferred to future release.
 | 骑手端应用 | 商家自配送模式，无独立骑手 |
 | 真实微信支付 | 暂无商户号，使用模拟支付 |
 | 其他城市 | 仅限杭州区域运营 |
-| 客服IM系统 | 复杂度高，v2考虑 |
+| 客服IM系统 | 复杂度高，后续迭代 |
 | 营销活动系统 | 非核心，后续迭代 |
 
 ## Traceability
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| AUTH-01 | Phase 1 | Pending |
-| AUTH-02 | Phase 1 | Pending |
-| AUTH-03 | Phase 1 | Pending |
-| AUTH-04 | Phase 1 | Pending |
-| USER-01 | Phase 2 | Pending |
-| USER-02 | Phase 2 | Pending |
-| USER-03 | Phase 2 | Pending |
-| USER-04 | Phase 2 | Pending |
-| USER-05 | Phase 2 | Pending |
-| USER-06 | Phase 3 | Pending |
-| USER-07 | Phase 3 | Pending |
-| USER-08 | Phase 3 | Pending |
-| USER-09 | Phase 3 | Pending |
-| USER-10 | Phase 2 | Pending |
-| USER-11 | Phase 4 | Pending |
-| MERCH-01 | Phase 5 | Pending |
-| MERCH-02 | Phase 5 | Pending |
-| MERCH-03 | Phase 5 | Pending |
-| MERCH-04 | Phase 5 | Pending |
-| MERCH-05 | Phase 5 | Pending |
-| MERCH-06 | Phase 5 | Pending |
-| MERCH-07 | Phase 5 | Pending |
-| MERCH-08 | Phase 5 | Pending |
-| ADMIN-01 | Phase 6 | Pending |
-| ADMIN-02 | Phase 6 | Pending |
-| ADMIN-03 | Phase 6 | Pending |
-| ADMIN-04 | Phase 6 | Pending |
-| ADMIN-05 | Phase 6 | Pending |
-| ADMIN-06 | Phase 6 | Pending |
-| ORDER-01 | Phase 3 | Pending |
-| ORDER-02 | Phase 3 | Pending |
-| ORDER-03 | Phase 3 | Pending |
-| ORDER-04 | Phase 3 | Pending |
-| PAY-01 | Phase 3 | Pending |
-| PAY-02 | Phase 3 | Pending |
-| PAY-03 | Phase 3 | Pending |
-| SERV-01 | Phase 4 | Pending |
-| SERV-02 | Phase 4 | Pending |
-| SERV-03 | Phase 4 | Pending |
-| SERV-04 | Phase 4 | Pending |
+| UI-01 | Phase 7 | Pending |
+| UI-02 | Phase 7 | Pending |
+| UI-03 | Phase 7 | Pending |
+| UI-04 | Phase 7 | Pending |
+| UI-05 | Phase 7 | Pending |
+| UI-06 | Phase 7 | Pending |
+| UI-07 | Phase 7 | Pending |
+| UI-08 | Phase 7 | Pending |
+| UI-09 | Phase 7 | Pending |
+| UI-10 | Phase 7 | Pending |
+| UI-11 | Phase 7 | Pending |
+| UI-12 | Phase 7 | Pending |
+| UX-01 | Phase 8 | Pending |
+| UX-02 | Phase 8 | Pending |
+| UX-03 | Phase 8 | Pending |
+| UX-04 | Phase 8 | Pending |
+| UX-05 | Phase 8 | Pending |
+| UX-06 | Phase 8 | Pending |
+| UX-07 | Phase 8 | Pending |
+| UX-08 | Phase 8 | Pending |
+| UX-09 | Phase 8 | Pending |
+| UX-10 | Phase 8 | Pending |
+| UX-11 | Phase 8 | Pending |
+| UX-12 | Phase 8 | Pending |
+| DATA-01 | Phase 9 | Pending |
+| DATA-02 | Phase 9 | Pending |
+| DATA-03 | Phase 9 | Pending |
+| DATA-04 | Phase 9 | Pending |
+| DATA-05 | Phase 9 | Pending |
+| DATA-06 | Phase 9 | Pending |
+| DATA-07 | Phase 9 | Pending |
+| PERF-01 | Phase 10 | Pending |
+| PERF-02 | Phase 10 | Pending |
+| PERF-03 | Phase 10 | Pending |
+| PERF-04 | Phase 10 | Pending |
+| PERF-05 | Phase 10 | Pending |
+| PERF-06 | Phase 10 | Pending |
+| SHARE-01 | Phase 10 | Pending |
+| SHARE-02 | Phase 10 | Pending |
+| SHARE-03 | Phase 10 | Pending |
 
 **Coverage:**
-- v1 requirements: 40 total
-- Mapped to phases: 40
+- v1.1 requirements: 36 total
+- Mapped to phases: 36
 - Unmapped: 0 ✓
 
 ---
-*Requirements defined: 2026-04-30*
-*Last updated: 2026-04-30 after initial definition*
+*Requirements defined: 2026-05-01*
+*Last updated: 2026-05-01 after milestone v1.1 definition*
