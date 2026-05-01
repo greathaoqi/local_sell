@@ -1,99 +1,157 @@
-# 同城生活服务平台（Eleme Local）
+# CLAUDE.md
 
-> 杭州同城生活服务小程序平台
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## 项目概述
+## Project Overview
 
-- **目标城市**: 杭州
-- **服务范围**: 同城配送、家政保洁、商家入驻
-- **客户端**: 用户端小程序、商家端小程序、平台管理后台
+同城生活服务平台 (Eleme Local) - 杭州同城生活服务小程序平台，提供外卖配送、家政保洁、商家入驻等本地生活服务。
 
-## 技术栈
+三端架构：
+- **用户端小程序** (`apps/user-app`): 浏览、下单、支付、订单追踪
+- **商家端小程序** (`apps/merchant-app`): 商品管理、接单、数据看板
+- **管理后台** (`apps/admin-web`): 商家审核、订单管理、平台运营
 
-| 层级 | 技术 |
-|------|------|
-| 小程序前端 | uni-app + Vue3 + TypeScript |
-| UI组件库 | uView UI |
-| 后端 | Node.js + Express + TypeScript |
-| 数据库 | PostgreSQL |
-| 缓存 | Redis |
-| 实时通信 | Socket.io |
-| 地图服务 | 腾讯地图 API |
-| 管理后台 | Vue3 + Element Plus |
-
-## 项目结构
-
-```
-eleme/
-├── apps/
-│   ├── user-app/          # 用户端小程序
-│   ├── merchant-app/      # 商家端小程序
-│   └── admin-web/         # 管理后台
-├── packages/
-│   ├── shared/            # 共享类型和工具
-│   └── api-client/        # API客户端
-├── backend/               # 后端服务
-│   ├── src/
-│   │   ├── controllers/
-│   │   ├── services/
-│   │   ├── models/
-│   │   ├── routes/
-│   │   └── middleware/
-│   └── tests/
-└── .planning/             # GSD规划文档
-```
-
-## 开发规范
-
-### Git提交规范
-
-```
-feat: 新功能
-fix: 修复bug
-docs: 文档更新
-style: 代码格式
-refactor: 重构
-test: 测试
-chore: 构建/工具
-```
-
-### 分支策略
-
-- `main` - 生产分支
-- `develop` - 开发分支
-- `feature/*` - 功能分支
-
-## 常用命令
+## Development Commands
 
 ```bash
 # 安装依赖
 pnpm install
 
-# 启动后端开发服务
+# 启动数据库 (Docker)
+docker-compose up -d
+
+# 后端服务 (端口9000)
 pnpm dev:backend
+cd backend && npx tsx watch src/index.ts
 
-# 启动用户端小程序
-pnpm dev:user
-
-# 启动商家端小程序
-pnpm dev:merchant
-
-# 启动管理后台
+# 管理后台 (端口5173)
 pnpm dev:admin
+cd apps/admin-web && npx vite --host 0.0.0.0 --port 5173
 
-# 运行测试
+# 小程序 (需要HBuilderX或微信开发者工具)
+pnpm dev:user      # 用户端
+pnpm dev:merchant  # 商家端
+
+# 测试与检查
 pnpm test
-
-# 代码检查
 pnpm lint
 ```
 
-## GSD工作流
+## Architecture
 
-本项目使用GSD（Get Shit Done）方法论:
+### Backend (Node.js + Express + TypeScript)
 
-1. **规划**: `.planning/ROADMAP.md` 定义阶段
-2. **执行**: 每个阶段有明确的任务和验收标准
-3. **验证**: 完成后验证需求满足
+```
+backend/src/
+├── config/       # 数据库、Redis、环境配置
+├── types/        # 类型定义和Zod schemas
+├── models/       # 数据模型 (user, merchant, order, product, etc.)
+├── services/     # 业务逻辑层 (auth, order)
+├── controllers/  # HTTP请求处理
+├── routes/       # 路由定义
+├── middleware/   # JWT认证中间件
+└── index.ts      # 入口，Socket.io配置
+```
 
-当前阶段查看 `.planning/STATE.md`
+**关键模式：**
+- Model层：直接使用pg库查询，PostGIS处理地理位置
+- Service层：复杂业务逻辑如订单创建、支付流程
+- Controller层：请求验证、调用Service、返回响应
+- 认证：JWT Bearer token，角色分为 `user` | `merchant` | `admin`
+
+### API路由结构
+
+```
+/api/auth/*        - 认证登录 (公开)
+/api/categories    - 分类列表 (公开)
+/api/merchants/*   - 商家信息 (公开)
+/api/products/*    - 商品信息 (公开)
+/api/addresses/*   - 用户地址 (需user认证)
+/api/cart/*        - 购物车 (需user认证)
+/api/orders/*      - 订单 (需user认证)
+/api/services/*    - 家政服务 (需user认证)
+/api/shop/*        - 商家管理 (需user认证, 商家身份)
+/api/admin/*       - 平台管理 (需admin认证)
+```
+
+### Frontend (uni-app + Vue3 / Vue3 + Element Plus)
+
+**用户端/商家端小程序：**
+- 使用 `uni-app` + `Vue3` + `Pinia`
+- 页面在 `src/pages/`，配置在 `pages.json`
+- API调用通过 `src/api/index.ts`
+
+**管理后台：**
+- `Vue3` + `Element Plus` + `Vue Router` + `Pinia`
+- 路由守卫检查localStorage中的token
+- Vite代理 `/api` 到后端
+
+### Database (PostgreSQL + PostGIS)
+
+数据库Schema在 `backend/src/config/init-db.sql`：
+
+**核心表：**
+- `users` - 用户 (openid/phone登录)
+- `admins` - 管理员 (username/password)
+- `merchants` - 商家 (location用PostGIS Point)
+- `products` - 商品
+- `orders` / `order_items` - 订单
+- `payments` - 支付流水
+- `addresses` - 用户地址
+- `cart_items` - 购物车
+- `service_categories` / `services` / `service_orders` - 家政服务
+
+**地理位置：** 商家location字段使用 `GEOMETRY(Point, 4326)`，查询距离用 `ST_Distance`。
+
+### Authentication Flow
+
+```
+用户端:
+微信登录 → code换openid → 创建/查找user → JWT token (role: 'user')
+手机登录 → 验证码验证 → 创建/查找user → JWT token (role: 'user')
+
+商家端:
+手机登录 → 获得user token → 申请入驻 → admin审核 → 成为商家
+
+管理后台:
+管理员登录 → admin表验证 → JWT token (role: 'admin')
+```
+
+### Real-time Communication
+
+Socket.io在 `backend/src/index.ts` 配置：
+
+```typescript
+// 客户端加入订单房间
+socket.emit('join-order', orderId)
+
+// 服务端推送订单状态
+io.to(`order:${orderId}`).emit('order-status', { orderId, status, timestamp })
+```
+
+## Default Credentials
+
+- 管理员: `admin` / `admin123`
+- PostgreSQL: `postgres` / `postgres`
+- Redis: 无密码
+
+## Environment Variables
+
+后端 `.env` 配置：
+
+```
+PORT=9000
+DATABASE_URL=postgresql://postgres:postgres@localhost:5432/eleme_local
+REDIS_URL=redis://localhost:6379
+JWT_SECRET=eleme-local-jwt-secret-key-2024
+WX_APPID=your_wechat_appid
+WX_SECRET=your_wechat_secret
+TENCENT_MAP_KEY=your_tencent_map_key
+```
+
+## Important Files
+
+- `.planning/ROADMAP.md` - 开发阶段规划
+- `.planning/STATE.md` - 当前进度
+- `docker-compose.yml` - PostgreSQL + Redis配置
+- `backend/src/config/init-db.sql` - 数据库初始化脚本
