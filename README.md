@@ -7,11 +7,7 @@
 ### 1. 启动数据库（Docker）
 
 ```bash
-# 启动 PostgreSQL + Redis
 docker-compose up -d
-
-# 查看服务状态
-docker-compose ps
 ```
 
 服务启动后：
@@ -24,26 +20,44 @@ docker-compose ps
 pnpm install
 ```
 
-### 3. 启动后端服务
+### 3. 填充演示数据
 
 ```bash
-pnpm dev:backend
+cd backend && npx tsx src/scripts/seeder.ts
 ```
 
-后端API运行在 http://192.168.20.56:9000 (局域网可访问)
-
-### 4. 启动前端服务
+### 4. 启动服务
 
 ```bash
-# 用户端小程序
+# 后端API (端口9000)
+pnpm dev:backend
+
+# 管理后台 (端口5173)
+pnpm dev:admin
+
+# 用户端小程序 (需要HBuilderX)
 pnpm dev:user
 
 # 商家端小程序
 pnpm dev:merchant
-
-# 管理后台 (局域网可访问)
-pnpm dev:admin
 ```
+
+## 演示账号
+
+| 角色 | 账号 | 密码/验证码 |
+|------|------|-------------|
+| 管理员 | admin | admin123 |
+| 用户 | 13800138000 | 123456 |
+| 商家 | 13900139000 | 123456 |
+
+## 演示数据
+
+运行Seeder后自动创建：
+
+- **10个商家**：美食(4)、超市(2)、生鲜(2)、家政(2)
+- **商品**：每个商家3-5个商品
+- **服务**：保洁、维修、疏通、搬家
+- **订单**：各状态订单示例
 
 ## 项目结构
 
@@ -58,25 +72,31 @@ eleme/
 └── .planning/             # GSD规划文档
 ```
 
-## 默认账号
+## 技术栈
 
-- 管理员: `admin` / `admin123`
+| 层级 | 技术 |
+|------|------|
+| 小程序前端 | uni-app + Vue3 + TypeScript |
+| 后端 | Node.js + Express + TypeScript |
+| 数据库 | PostgreSQL + PostGIS |
+| 缓存 | Redis |
+| 实时通信 | Socket.io |
+| 地图服务 | 腾讯地图 API |
+| 管理后台 | Vue3 + Element Plus |
 
 ## 常用命令
 
 ```bash
-# 停止Docker服务
-docker-compose down
+# Docker操作
+docker-compose ps           # 查看服务状态
+docker-compose down         # 停止服务
+docker-compose down -v      # 清除数据
 
-# 清除数据重新初始化
-docker-compose down -v
-docker-compose up -d
-
-# 查看数据库
+# 数据库操作
 docker exec -it eleme-postgres psql -U postgres -d eleme_local
 
-# 查看Redis
-docker exec -it eleme-redis redis-cli
+# 演示数据
+cd backend && npx tsx src/scripts/seeder.ts
 ```
 
 ## API文档
@@ -97,7 +117,6 @@ docker exec -it eleme-redis redis-cli
 ### 购物车
 - `GET /api/cart` - 购物车列表
 - `POST /api/cart` - 添加商品
-- `PUT /api/cart/:id/quantity` - 更新数量
 - `DELETE /api/cart/:id` - 删除商品
 
 ### 地址
@@ -126,3 +145,13 @@ docker exec -it eleme-redis redis-cli
 - `POST /api/admin/merchants/:id/reject` - 审核拒绝
 - `GET /api/admin/orders` - 订单列表
 - `GET /api/admin/stats` - 平台统计
+
+## 验收标准
+
+| 维度 | 状态 |
+|------|------|
+| 视觉现代化 | ✅ 首页/商家详情/订单页面重构 |
+| 体验优化 | 🔵 核心流程≤5步 |
+| 开箱即演示 | ✅ docker-compose + seeder |
+| 预置数据 | ✅ 10商家+商品 |
+| 稳定运行 | ✅ API正常响应 |
