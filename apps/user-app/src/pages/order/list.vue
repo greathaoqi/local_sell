@@ -145,6 +145,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import EmptyState from '@/components/common/EmptyState.vue'
+import { orderApi } from '@/api/index'
 
 const statusTabs = [
   { label: '全部', value: '' },
@@ -167,66 +168,43 @@ const filteredOrders = computed(() => {
 })
 
 onMounted(async () => {
+  const token = uni.getStorageSync('token')
+  if (!token) {
+    uni.navigateTo({ url: '/pages/login/index' })
+    return
+  }
   await loadOrders()
 })
 
 async function loadOrders() {
   loading.value = true
-  orders.value = [
-    {
-      id: '1',
-      merchant_name: '肯德基(西湖店)',
-      merchant_logo: '',
-      status: 'completed',
-      total_amount: 45,
-      created_at: '2024-04-30 12:00:00',
-      reviewed: true,
-      items: [
-        { name: '香辣鸡腿堡', image: '', price: 18, quantity: 1 },
-        { name: '薯条(中)', image: '', price: 10, quantity: 1 },
-        { name: '可乐(中)', image: '', price: 8, quantity: 1 },
-      ],
-    },
-    {
-      id: '2',
-      merchant_name: '瑞幸咖啡(文三路店)',
-      merchant_logo: '',
-      status: 'delivering',
-      total_amount: 25,
-      created_at: '2024-04-30 12:30:00',
-      progress: 60,
-      eta: 8,
-      items: [
-        { name: '拿铁(大)', image: '', price: 18, quantity: 1 },
-        { name: '小饼干', image: '', price: 7, quantity: 1 },
-      ],
-    },
-    {
-      id: '3',
-      merchant_name: '杭州小笼包',
-      merchant_logo: '',
-      status: 'pending',
-      total_amount: 32,
-      created_at: '2024-04-30 13:00:00',
-      items: [
-        { name: '鲜肉小笼包', image: '', price: 16, quantity: 2 },
-      ],
-    },
-    {
-      id: '4',
-      merchant_name: '盒马鲜生',
-      merchant_logo: '',
-      status: 'completed',
-      total_amount: 88,
-      created_at: '2024-04-29 18:00:00',
-      reviewed: false,
-      items: [
-        { name: '进口车厘子', image: '', price: 58, quantity: 1 },
-        { name: '有机蔬菜', image: '', price: 30, quantity: 1 },
-      ],
-    },
-  ]
-  loading.value = false
+  try {
+    const res = await orderApi.list(activeStatus.value ? { status: activeStatus.value } : undefined)
+    if (res.success && res.data) {
+      orders.value = res.data.map((o: any) => ({
+        id: o.id,
+        merchant_name: o.merchant_name || o.merchant?.name || '商家',
+        merchant_logo: o.merchant_logo || o.merchant?.logo || '',
+        status: o.status,
+        total_amount: o.total_amount,
+        created_at: o.created_at,
+        reviewed: o.reviewed || o.rating > 0,
+        items: (o.items || []).map((i: any) => ({
+          name: i.product_name || i.name,
+          image: i.product_image || i.image || '',
+          price: i.price,
+          quantity: i.quantity
+        })),
+        progress: o.status === 'delivering' ? 50 : 0,
+        eta: o.eta || 15
+      }))
+    }
+  } catch (e) {
+    console.error('Load orders failed:', e)
+    uni.showToast({ title: '加载失败', icon: 'none' })
+  } finally {
+    loading.value = false
+  }
 }
 
 function getCountByStatus(status: string): number {
@@ -314,10 +292,17 @@ function cancelOrder(id: string) {
   uni.showModal({
     title: '确认取消',
     content: '确定要取消这个订单吗？',
-    success: (res) => {
+    success: async (res) => {
       if (res.confirm) {
-        const order = orders.value.find(o => o.id === id)
-        if (order) order.status = 'cancelled'
+        try {
+          const result = await orderApi.cancel(id)
+          if (result.success) {
+            await loadOrders()
+            uni.showToast({ title: '已取消', icon: 'success' })
+          }
+        } catch (e) {
+          uni.showToast({ title: '取消失败', icon: 'none' })
+        }
       }
     }
   })
