@@ -9,7 +9,7 @@
 
 **Milestone:** v1.1 - 产品演示就绪版
 **Phase:** Phase 8 - 功能体验优化
-**Status:** In Progress - Wave 3 Complete
+**Status:** Complete
 
 ---
 
@@ -24,7 +24,7 @@
 | Phase 5: 商家端 | ✅ Complete | 100% |
 | Phase 6: 管理后台 | ✅ Complete | 100% |
 | Phase 7: UI现代化 | ✅ Complete | 100% |
-| Phase 8: 功能体验 | 🔵 In Progress | 79% (19/24 tasks) |
+| Phase 8: 功能体验 | ✅ Complete | 100% (24/24 tasks) |
 | Phase 9: 演示数据 | ✅ Complete | 100% |
 | Phase 10: 细节打磨 | ⚪ Pending | 0% |
 
@@ -38,14 +38,22 @@
 | 08-02 | Missing Pages | 6 tasks | ✅ Complete |
 | 08-05 | Spec Selector | 2 tasks | ✅ Complete |
 | 08-03 | WebSocket | 6 tasks | ✅ Complete |
-| 08-04 | Voice Notification | 4 tasks | Pending |
+| 08-04 | Voice Notification | 4 tasks | ✅ Complete |
 
-**Total Tasks:** 24 tasks (19 complete)
+**Total Tasks:** 24 tasks (24 complete)
 **Estimated Effort:** ~23 hours
 
 ---
 
 ## Recent Progress
+
+**08-04 Voice Notification (Wave 4 - Complete)**
+- Created audio.ts utility with InnerAudioContext
+- Added notification sound file from Mixkit (free for commercial use)
+- Implemented obeyMuteSwitch: false for silent mode playback
+- Integrated audio notification in merchant order list
+- Added preload on app launch for instant playback
+- Combined audio + vibration for maximum alert effectiveness
 
 **08-03 WebSocket (Wave 3 - Complete)**
 - Added native WebSocket server on /ws path alongside Socket.io
@@ -92,4 +100,4 @@ cd backend && npx tsx src/scripts/seeder.ts
 
 ---
 
-*State updated: 2026-05-02 - Wave 3 Complete (08-03)*
+*State updated: 2026-05-02 - Phase 8 Complete*

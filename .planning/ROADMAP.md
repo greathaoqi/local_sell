@@ -53,7 +53,7 @@ Plans:
 - [x] 08-01-PLAN.md - API Wiring: authApi, orderApi, login page, wire pages to backend
 - [x] 08-02-PLAN.md - Missing Pages: search, pay, review, track, service list
 - [x] 08-03-PLAN.md - WebSocket: native WS server, user/merchant clients
-- [ ] 08-04-PLAN.md - Voice Notification: audio utility, notification sound
+- [x] 08-04-PLAN.md - Voice Notification: audio utility, notification sound
 - [x] 08-05-PLAN.md - Spec Selector: product specification popup component
 
 ---
@@ -83,7 +83,7 @@ Plans:
 ```
 Phase 7 (UI现代化) - Done
     │
-    └──→ Phase 8 (功能体验) - In Progress
+    └──→ Phase 8 (功能体验) - Complete
          │
          ├── Wave 1: 08-01 (API Wiring)
          │
@@ -99,4 +99,4 @@ Phase 7 (UI现代化) - Done
 ```
 
 ---
-*Roadmap updated: 2026-05-02 - Phase 8 Wave 3 complete (08-03)*
+*Roadmap updated: 2026-05-02 - Phase 8 Complete*
