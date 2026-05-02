@@ -8,8 +8,8 @@
 ## Current Status
 
 **Milestone:** v1.1 - 产品演示就绪版
-**Phase:** Phase 8 - 功能体验优化
-**Status:** Complete
+**Phase:** Phase 10 - 细节打磨
+**Status:** In Progress
 
 ---
 
@@ -26,7 +26,20 @@
 | Phase 7: UI现代化 | ✅ Complete | 100% |
 | Phase 8: 功能体验 | ✅ Complete | 100% (24/24 tasks) |
 | Phase 9: 演示数据 | ✅ Complete | 100% |
-| Phase 10: 细节打磨 | ⚪ Pending | 0% |
+| Phase 10: 细节打磨 | 🔄 In Progress | 25% (3/12 tasks) |
+
+---
+
+## Phase 10 Plans
+
+| Plan | Objective | Tasks | Status |
+|------|-----------|-------|--------|
+| 10-01 | Image & List Performance | 3 tasks | ✅ Complete |
+| 10-02 | Cache & Network | 3 tasks | ⚪ Pending |
+| 10-03 | Payment Animation | 1 task | ⚪ Pending |
+| 10-04 | Share Features | 3 tasks | ⚪ Pending |
+
+**Total Tasks:** 10 tasks (3 complete)
 
 ---
 
@@ -46,6 +59,12 @@
 ---
 
 ## Recent Progress
+
+**10-01 Performance - Image & List (Wave 1 - Complete)**
+- Verified image lazy-load on merchant cards
+- Added pagination to merchant list with scroll-view
+- Added pagination to merchant order list
+- Implemented load-more with loading indicators
 
 **08-04 Voice Notification (Wave 4 - Complete)**
 - Created audio.ts utility with InnerAudioContext
@@ -100,4 +119,4 @@ cd backend && npx tsx src/scripts/seeder.ts
 
 ---
 
-*State updated: 2026-05-02 - Phase 8 Complete*
+*State updated: 2026-05-02 - Phase 10-01 Complete*

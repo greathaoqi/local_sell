@@ -19,7 +19,7 @@
 | 7 | UI现代化 | 视觉品质提升 | UI-01~12 | Done |
 | 8 | 功能体验 | 核心流程优化 | UX-01~12 | In Progress |
 | 9 | 演示数据 | 开箱即用数据 | DATA-01~07 | Done |
-| 10 | 细节打磨 | 性能和分享 | PERF, SHARE | Pending |
+| 10 | 细节打磨 | 性能和分享 | PERF, SHARE | In Progress |
 
 ---
 
@@ -74,7 +74,13 @@ Plans:
 
 **Requirements:** PERF-01, PERF-02, PERF-03, PERF-04, PERF-05, PERF-06, SHARE-01, SHARE-02, SHARE-03
 
-**Status:** Pending
+**Status:** In Progress
+
+**Plans:**
+- [x] 10-01-PLAN.md - Image & List Performance: lazy loading, pagination
+- [ ] 10-02-PLAN.md - Cache & Network: categories/merchants cache, retry logic
+- [ ] 10-03-PLAN.md - Payment Animation: success feedback
+- [ ] 10-04-PLAN.md - Share Features: merchant/product/order sharing
 
 ---
 
@@ -95,8 +101,16 @@ Phase 7 (UI现代化) - Done
     │
     └──→ Phase 9 (演示数据) - Done
     │
-    └──→ Phase 10 (细节打磨) - Pending
+    └──→ Phase 10 (细节打磨) - In Progress
+             │
+             ├── Wave 1: 10-01 (Image & List Performance)
+             │
+             ├── Wave 2: 10-02 (Cache & Network)
+             │
+             ├── Wave 3: 10-03 (Payment Animation)
+             │
+             └── Wave 4: 10-04 (Share Features)
 ```
 
 ---
-*Roadmap updated: 2026-05-02 - Phase 8 Complete*
+*Roadmap updated: 2026-05-02 - Phase 10-01 Complete*
