@@ -29,9 +29,9 @@
     "borderStyle": "black",
     "backgroundColor": "#ffffff",
     "list": [
-      { "pagePath": "pages/index/index", "text": "店铺", "iconPath": "static/tab-shop.png", "selectedIconPath": "static/tab-shop-active.png" },
-      { "pagePath": "pages/order/list", "text": "订单", "iconPath": "static/tab-order.png", "selectedIconPath": "static/tab-order-active.png" },
-      { "pagePath": "pages/statistics/index", "text": "数据", "iconPath": "static/tab-stats.png", "selectedIconPath": "static/tab-stats-active.png" }
+      { "pagePath": "pages/index/index", "text": "店铺" },
+      { "pagePath": "pages/order/list", "text": "订单" },
+      { "pagePath": "pages/statistics/index", "text": "数据" }
     ]
   }
 }

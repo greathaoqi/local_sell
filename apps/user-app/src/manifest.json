@@ -21,14 +21,20 @@
       "es6": true,
       "minified": true
     },
-    "usingComponents": true
+    "usingComponents": true,
+    "permission": {
+      "scope.userLocation": {
+        "desc": "你的位置信息将用于查找附近商家"
+      }
+    },
+    "requiredPrivateInfos": ["chooseLocation", "getLocation"]
   },
   "h5": {
     "devServer": {
       "port": 8080,
       "proxy": {
         "/api": {
-          "target": "http://localhost:3000",
+          "target": "http://localhost:9000",
           "changeOrigin": true
         }
       }

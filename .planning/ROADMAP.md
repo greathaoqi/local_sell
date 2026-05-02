@@ -17,9 +17,9 @@
 | 5 | 商家端 | 商家经营管理 | MERCH | Done |
 | 6 | 管理后台 | 平台运营管理 | ADMIN | Done |
 | 7 | UI现代化 | 视觉品质提升 | UI-01~12 | Done |
-| 8 | 功能体验 | 核心流程优化 | UX-01~12 | In Progress |
+| 8 | 功能体验 | 核心流程优化 | UX-01~12 | Done |
 | 9 | 演示数据 | 开箱即用数据 | DATA-01~07 | Done |
-| 10 | 细节打磨 | 性能和分享 | PERF, SHARE | In Progress |
+| 10 | 细节打磨 | 性能和分享 | PERF, SHARE | Done |
 
 ---
 
@@ -40,6 +40,8 @@
 **Requirements:** UX-01, UX-02, UX-03, UX-04, UX-05, UX-07, UX-08, UX-09, UX-10, UX-11
 
 **Plans:** 5 plans in 4 waves
+
+**Status:** Complete
 
 **Success Criteria:**
 1. 用户打开小程序自动定位
@@ -74,13 +76,13 @@ Plans:
 
 **Requirements:** PERF-01, PERF-02, PERF-03, PERF-04, PERF-05, PERF-06, SHARE-01, SHARE-02, SHARE-03
 
-**Status:** In Progress
+**Status:** Complete
 
 **Plans:**
 - [x] 10-01-PLAN.md - Image & List Performance: lazy loading, pagination
 - [x] 10-02-PLAN.md - Cache & Network: categories/merchants cache, retry logic
 - [x] 10-03-PLAN.md - Payment Animation: success feedback
-- [ ] 10-04-PLAN.md - Share Features: merchant/product/order sharing
+- [x] 10-04-PLAN.md - Share Features: merchant/product/order sharing
 
 ---
 
@@ -89,7 +91,7 @@ Plans:
 ```
 Phase 7 (UI现代化) - Done
     │
-    └──→ Phase 8 (功能体验) - Complete
+    └──→ Phase 8 (功能体验) - Done
          │
          ├── Wave 1: 08-01 (API Wiring)
          │
@@ -101,7 +103,7 @@ Phase 7 (UI现代化) - Done
     │
     └──→ Phase 9 (演示数据) - Done
     │
-    └──→ Phase 10 (细节打磨) - In Progress
+    └──→ Phase 10 (细节打磨) - Done
              │
              ├── Wave 1: 10-01 (Image & List Performance)
              │
@@ -113,4 +115,4 @@ Phase 7 (UI现代化) - Done
 ```
 
 ---
-*Roadmap updated: 2026-05-02 - Phase 10-03 Complete*
+*Milestone v1.1 Complete - 2026-05-02*
