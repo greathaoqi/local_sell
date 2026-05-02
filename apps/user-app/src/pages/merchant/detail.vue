@@ -137,13 +137,16 @@
         </view>
         <view class="cart-items">
           <view v-for="item in cartItems" :key="item.id" class="cart-item">
-            <text class="item-name">{{ item.name }}</text>
+            <view class="item-info">
+              <text class="item-name">{{ item.name }}</text>
+              <text v-if="item.specDescription" class="item-spec">{{ item.specDescription }}</text>
+            </view>
             <view class="item-control">
               <text class="btn-minus" @click="decreaseCart(item)">-</text>
               <text class="quantity">{{ item.quantity }}</text>
               <text class="btn-plus" @click="increaseCart(item)">+</text>
             </view>
-            <text class="item-price">¥{{ item.price * item.quantity }}</text>
+            <text class="item-price">¥{{ (item.price * item.quantity).toFixed(2) }}</text>
           </view>
         </view>
       </view>
@@ -179,22 +182,35 @@
         </view>
       </view>
     </view>
+
+    <!-- 规格选择弹窗 -->
+    <SpecSelector
+      :visible="showSpecSelector"
+      :product="specProduct"
+      :onClose="closeSpecSelector"
+      :onConfirm="handleSpecConfirm"
+    />
   </view>
 </template>
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
+import SpecSelector from '@/components/common/SpecSelector.vue'
 
 const merchantId = ref('')
 const merchant = ref<any>(null)
 const categories = ref<any[]>([])
 const products = ref<any[]>([])
-const cartItems = ref<Map<string, { id: string; name: string; price: number; quantity: number }>>(new Map())
+const cartItems = ref<Map<string, { id: string; productId: string; name: string; price: number; quantity: number; specDescription?: string }>>(new Map())
 const activeCategory = ref('')
 const selectedProduct = ref<any>(null)
 const modalQuantity = ref(1)
 const showCartDetail = ref(false)
 const isFavorite = ref(false)
+
+// SpecSelector state
+const showSpecSelector = ref(false)
+const specProduct = ref<any>(null)
 
 const activeCategoryName = computed(() => {
   return categories.value.find(c => c.id === activeCategory.value)?.name || ''
@@ -256,21 +272,59 @@ async function loadMerchantData() {
   ]
 
   products.value = [
-    { id: 'p1', name: '香辣鸡腿堡套餐', description: '含薯条+可乐', image: '', price: 35, original_price: 42, category_id: 'hot', is_hot: true },
+    { id: 'p1', name: '香辣鸡腿堡套餐', description: '含薯条+可乐', image: '', price: 35, original_price: 42, category_id: 'hot', is_hot: true,
+      specs: [
+        { id: 'size', name: '份量', required: true, multiple: false, options: [
+          { id: 's1', name: '单人餐', price: 0 },
+          { id: 's2', name: '双人餐', price: 25 },
+          { id: 's3', name: '家庭餐', price: 50 }
+        ]},
+        { id: 'spice', name: '辣度', required: false, multiple: false, options: [
+          { id: 'sp1', name: '不辣', price: 0 },
+          { id: 'sp2', name: '微辣', price: 0 },
+          { id: 'sp3', name: '中辣', price: 0 },
+          { id: 'sp4', name: '特辣', price: 0 }
+        ]}
+      ]
+    },
     { id: 'p2', name: '劲脆鸡腿堡', description: '外酥里嫩', image: '', price: 18, category_id: 'burger', is_new: true },
-    { id: 'p3', name: '新奥尔良烤鸡腿堡', description: '经典美味', image: '', price: 19, category_id: 'burger' },
+    { id: 'p3', name: '新奥尔良烤鸡腿堡', description: '经典美味', image: '', price: 19, category_id: 'burger',
+      specs: [
+        { id: 'add', name: '加料', required: false, multiple: true, options: [
+          { id: 'a1', name: '加芝士', price: 3 },
+          { id: 'a2', name: '加培根', price: 5 },
+          { id: 'a3', name: '加蛋', price: 3 }
+        ]}
+      ]
+    },
     { id: 'p4', name: '双人超值套餐', description: '两份汉堡+两杯可乐', image: '', price: 59, original_price: 68, category_id: 'combo' },
-    { id: 'p5', name: '薯条(中)', description: '香脆可口', image: '', price: 10, category_id: 'snack' },
+    { id: 'p5', name: '薯条(中)', description: '香脆可口', image: '', price: 10, category_id: 'snack',
+      specs: [
+        { id: 'ketchup', name: '番茄酱', required: false, multiple: false, options: [
+          { id: 'k1', name: '不加', price: 0 },
+          { id: 'k2', name: '加一份', price: 1 },
+          { id: 'k3', name: '加两份', price: 2 }
+        ]}
+      ]
+    },
     { id: 'p6', name: '上校鸡块(6块)', description: '经典小食', image: '', price: 15, category_id: 'snack' },
-    { id: 'p7', name: '可乐(中)', description: '冰爽解渴', image: '', price: 8, category_id: 'drink' },
+    { id: 'p7', name: '可乐(中)', description: '冰爽解渴', image: '', price: 8, category_id: 'drink',
+      specs: [
+        { id: 'ice', name: '冰度', required: true, multiple: false, options: [
+          { id: 'i1', name: '正常冰', price: 0 },
+          { id: 'i2', name: '少冰', price: 0 },
+          { id: 'i3', name: '去冰', price: 0 }
+        ]},
+        { id: 'temp', name: '温度', required: true, multiple: false, options: [
+          { id: 't1', name: '冷饮', price: 0 },
+          { id: 't2', name: '常温', price: 0 }
+        ]}
+      ]
+    },
     { id: 'p8', name: '九珍果汁', description: '营养健康', image: '', price: 12, category_id: 'drink' },
   ]
 
   activeCategory.value = categories.value[0]?.id
-}
-
-function getCartQuantity(productId: string): number {
-  return cartItems.value.get(productId)?.quantity || 0
 }
 
 function getCategoryCartCount(categoryId: string): number {
@@ -282,12 +336,36 @@ function getCategoryCartCount(categoryId: string): number {
   return count
 }
 
-function addToCart(product: any) {
-  const existing = cartItems.value.get(product.id)
+function addToCart(product: any, quantity: number = 1, specs: any = null) {
+  // Create unique cart key: productId + specs hash
+  let cartKey = product.id
+  let specDescription = ''
+
+  if (specs && Object.keys(specs).length > 0) {
+    // Build spec description for display
+    const specParts: string[] = []
+    Object.values(specs).forEach((spec: any) => {
+      if (spec.optionNames && spec.optionNames.length > 0) {
+        specParts.push(spec.optionNames.join(','))
+      }
+    })
+    specDescription = specParts.join('/')
+    // Use product id + spec description as unique key
+    cartKey = `${product.id}_${specDescription}`
+  }
+
+  const existing = cartItems.value.get(cartKey)
   if (existing) {
-    cartItems.value.set(product.id, { ...existing, quantity: existing.quantity + 1 })
+    cartItems.value.set(cartKey, { ...existing, quantity: existing.quantity + quantity })
   } else {
-    cartItems.value.set(product.id, { id: product.id, name: product.name, price: product.price, quantity: 1 })
+    cartItems.value.set(cartKey, {
+      id: cartKey,
+      productId: product.id,
+      name: product.name,
+      price: specs?.totalPrice ? specs.totalPrice / quantity : product.price,
+      quantity: quantity,
+      specDescription: specDescription
+    })
   }
 }
 
@@ -304,6 +382,16 @@ function decreaseCart(product: any) {
   }
 }
 
+function getCartQuantity(productId: string): number {
+  let total = 0
+  cartItems.value.forEach((item) => {
+    if (item.productId === productId || item.id === productId) {
+      total += item.quantity
+    }
+  })
+  return total
+}
+
 function clearCart() {
   cartItems.value.clear()
   showCartDetail.value = false
@@ -314,8 +402,16 @@ function toggleCartDetail() {
 }
 
 function showProductDetail(product: any) {
-  selectedProduct.value = product
-  modalQuantity.value = getCartQuantity(product.id) || 1
+  // Check if product has specs
+  if (product.specs && product.specs.length > 0) {
+    // Show spec selector
+    specProduct.value = product
+    showSpecSelector.value = true
+  } else {
+    // Show simple modal for products without specs
+    selectedProduct.value = product
+    modalQuantity.value = getCartQuantity(product.id) || 1
+  }
 }
 
 function closeProductModal() {
@@ -346,6 +442,20 @@ function goCheckout() {
 
 function loadMoreProducts() {
   // TODO: 加载更多商品
+}
+
+function handleSpecConfirm(selection: any) {
+  // Find the product and add to cart with specs
+  const product = products.value.find(p => p.id === selection.productId)
+  if (product) {
+    addToCart(product, selection.quantity, selection)
+    uni.showToast({ title: '已加入购物车', icon: 'success' })
+  }
+}
+
+function closeSpecSelector() {
+  showSpecSelector.value = false
+  specProduct.value = null
 }
 </script>
 
@@ -794,9 +904,20 @@ function loadMoreProducts() {
   border-bottom: 1rpx solid $border-primary;
 }
 
-.item-name {
+.item-info {
   flex: 1;
+}
+
+.item-name {
   font-size: 26rpx;
+  display: block;
+}
+
+.item-spec {
+  font-size: 22rpx;
+  color: $text-tertiary;
+  margin-top: 4rpx;
+  display: block;
 }
 
 .item-control {
