@@ -62,8 +62,8 @@
         <text class="submit-label">实付</text>
         <text class="submit-amount">¥{{ totalAmount }}</text>
       </view>
-      <view class="submit-btn" @click="submitOrder">
-        提交订单
+      <view class="submit-btn" :class="{ disabled: submitting }" @click="submitOrder">
+        {{ submitting ? '提交中...' : '提交订单' }}
       </view>
     </view>
   </view>
@@ -71,11 +71,13 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
+import { cartApi, addressApi, orderApi } from '@/api/index'
 
 const address = ref<any>(null)
 const merchant = ref<any>(null)
 const cartItems = ref<any[]>([])
 const remark = ref('')
+const submitting = ref(false)
 
 const productAmount = computed(() => {
   return cartItems.value.reduce((sum, item) => sum + item.price * item.quantity, 0).toFixed(2)
@@ -87,32 +89,55 @@ const totalAmount = computed(() => {
 })
 
 onMounted(async () => {
-  // 从上一页获取数据
+  const token = uni.getStorageSync('token')
+  if (!token) {
+    uni.navigateTo({ url: '/pages/login/index' })
+    return
+  }
+
+  // 从上一页获取商家ID参数
   const pages = getCurrentPages()
   const currentPage = pages[pages.length - 1] as any
   const options = currentPage.$page?.options || {}
+  const merchantId = options.merchantId
 
-  // 加载默认地址
-  address.value = {
-    id: '1',
-    name: '张三',
-    phone: '13800138000',
-    address: '浙江省杭州市西湖区文三路138号',
-  }
-
-  // 加载商家和购物车数据（模拟）
-  merchant.value = {
-    id: '1',
-    name: '肯德基(西湖店)',
-    delivery_fee: 3,
-    min_order_amount: 20,
-  }
-
-  cartItems.value = [
-    { id: 'p1', name: '香辣鸡腿堡', image: '', price: 18, quantity: 1 },
-    { id: 'p2', name: '薯条(中)', image: '', price: 10, quantity: 1 },
-  ]
+  await loadData(merchantId)
 })
+
+async function loadData(merchantId?: string) {
+  try {
+    // 加载购物车数据
+    const cartRes = await cartApi.list(merchantId)
+    if (cartRes.success && cartRes.data && cartRes.data.length > 0) {
+      cartItems.value = cartRes.data.map((item: any) => ({
+        id: item.id,
+        product_id: item.product_id,
+        merchant_id: item.merchant_id,
+        name: item.product_name || item.name || item.product?.name,
+        image: item.product_image || item.image || item.product?.image,
+        price: item.price,
+        quantity: item.quantity
+      }))
+      // 设置商家信息
+      merchant.value = {
+        id: cartRes.data[0].merchant_id,
+        name: cartRes.data[0].merchant_name || cartRes.data[0].merchant?.name || '商家',
+        delivery_fee: cartRes.data[0].merchant?.delivery_fee || 3,
+        min_order_amount: cartRes.data[0].merchant?.min_order_amount || 20
+      }
+    }
+
+    // 加载地址数据
+    const addrRes = await addressApi.list()
+    if (addrRes.success && addrRes.data && addrRes.data.length > 0) {
+      // 选择默认地址
+      address.value = addrRes.data.find((a: any) => a.is_default) || addrRes.data[0]
+    }
+  } catch (e) {
+    console.error('Load data failed:', e)
+    uni.showToast({ title: '加载失败', icon: 'none' })
+  }
+}
 
 function selectAddress() {
   uni.navigateTo({ url: '/pages/user/address?select=1' })
@@ -124,13 +149,42 @@ async function submitOrder() {
     return
   }
 
-  uni.showLoading({ title: '提交中...' })
+  if (cartItems.value.length === 0) {
+    uni.showToast({ title: '购物车为空', icon: 'none' })
+    return
+  }
 
-  // 模拟提交订单
-  setTimeout(() => {
-    uni.hideLoading()
-    uni.redirectTo({ url: '/pages/order/pay?orderNo=202404300001' })
-  }, 1000)
+  submitting.value = true
+
+  try {
+    const res = await orderApi.create({
+      merchant_id: cartItems.value[0]?.merchant_id,
+      address_id: address.value.id,
+      items: cartItems.value.map(i => ({
+        product_id: i.product_id,
+        quantity: i.quantity,
+        price: i.price
+      })),
+      remark: remark.value
+    })
+
+    if (res.success && res.data) {
+      // Clear cart after order created
+      await cartApi.clear(cartItems.value[0]?.merchant_id)
+      uni.showToast({ title: '下单成功', icon: 'success' })
+      // Navigate to pay page
+      setTimeout(() => {
+        uni.redirectTo({ url: `/pages/order/pay?id=${res.data.id}` })
+      }, 500)
+    } else {
+      uni.showToast({ title: res.message || '下单失败', icon: 'none' })
+    }
+  } catch (e) {
+    console.error('Submit order failed:', e)
+    uni.showToast({ title: '下单失败', icon: 'none' })
+  } finally {
+    submitting.value = false
+  }
 }
 
 // 供地址选择页回调
