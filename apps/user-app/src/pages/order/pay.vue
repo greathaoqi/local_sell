@@ -76,23 +76,22 @@
       <button class="retry-btn" @click="loadOrder">重新加载</button>
     </view>
 
-    <!-- 支付成功弹窗 -->
-    <view v-if="showSuccess" class="success-modal">
-      <view class="success-content">
-        <view class="success-icon-wrap">
-          <text class="success-icon">✓</text>
-        </view>
-        <text class="success-title">支付成功</text>
-        <text class="success-amount">¥{{ order?.total_amount || '0.00' }}</text>
-        <button class="success-btn" @click="goToOrderDetail">查看订单</button>
-      </view>
-    </view>
+    <!-- 支付成功动画 -->
+    <SuccessAnimation
+      :visible="showSuccess"
+      :amount="order?.total_amount || 0"
+      :orderId="orderId"
+      message="订单已确认，商家正在处理"
+      @viewOrder="handleViewOrder"
+      @backHome="handleBackHome"
+    />
   </view>
 </template>
 
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { orderApi } from '@/api/index'
+import SuccessAnimation from '@/components/common/SuccessAnimation.vue'
 
 const orderId = ref('')
 const order = ref<any>(null)
@@ -160,9 +159,14 @@ async function handlePay() {
   }
 }
 
-function goToOrderDetail() {
+function handleViewOrder() {
   showSuccess.value = false
   uni.redirectTo({ url: `/pages/order/detail?id=${orderId.value}` })
+}
+
+function handleBackHome() {
+  showSuccess.value = false
+  uni.switchTab({ url: '/pages/index/index' })
 }
 </script>
 
@@ -429,79 +433,4 @@ function goToOrderDetail() {
   border: none;
 }
 
-/* 支付成功弹窗 */
-.success-modal {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.6);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 1000;
-}
-
-.success-content {
-  background: $bg-primary;
-  border-radius: $radius-xl;
-  padding: 60rpx 48rpx;
-  text-align: center;
-  width: 80%;
-  animation: popIn 0.3s ease;
-}
-
-@keyframes popIn {
-  from {
-    transform: scale(0.8);
-    opacity: 0;
-  }
-  to {
-    transform: scale(1);
-    opacity: 1;
-  }
-}
-
-.success-icon-wrap {
-  width: 120rpx;
-  height: 120rpx;
-  border-radius: 50%;
-  background: $success;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 0 auto 24rpx;
-}
-
-.success-icon {
-  font-size: 60rpx;
-  color: #fff;
-  font-weight: bold;
-}
-
-.success-title {
-  font-size: $font-xl;
-  font-weight: 500;
-  color: $text-primary;
-  display: block;
-  margin-bottom: 16rpx;
-}
-
-.success-amount {
-  font-size: $font-xxl;
-  font-weight: 600;
-  color: $text-primary;
-  display: block;
-  margin-bottom: 40rpx;
-}
-
-.success-btn {
-  background: $primary;
-  color: #fff;
-  font-size: $font-md;
-  padding: 20rpx 60rpx;
-  border-radius: $radius-full;
-  border: none;
-}
 </style>
