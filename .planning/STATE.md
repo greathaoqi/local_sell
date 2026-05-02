@@ -9,7 +9,7 @@
 
 **Milestone:** v1.1 - 产品演示就绪版
 **Phase:** Phase 8 - 功能体验优化
-**Status:** In Progress - Wave 1 Complete
+**Status:** In Progress - Wave 2 (Part 1) Complete
 
 ---
 
@@ -24,7 +24,7 @@
 | Phase 5: 商家端 | ✅ Complete | 100% |
 | Phase 6: 管理后台 | ✅ Complete | 100% |
 | Phase 7: UI现代化 | ✅ Complete | 100% |
-| Phase 8: 功能体验 | 🔵 In Progress | 9% (7/24 tasks) |
+| Phase 8: 功能体验 | 🔵 In Progress | 54% (13/24 tasks) |
 | Phase 9: 演示数据 | ✅ Complete | 100% |
 | Phase 10: 细节打磨 | ⚪ Pending | 0% |
 
@@ -35,24 +35,25 @@
 | Plan | Objective | Tasks | Status |
 |------|-----------|-------|--------|
 | 08-01 | API Wiring | 5 tasks | ✅ Complete |
-| 08-02 | Missing Pages | 6 tasks | Next |
+| 08-02 | Missing Pages | 6 tasks | ✅ Complete |
 | 08-05 | Spec Selector | 2 tasks | ✅ Complete |
 | 08-03 | WebSocket | 6 tasks | Pending |
 | 08-04 | Voice Notification | 4 tasks | Pending |
 
-**Total Tasks:** 24 tasks (7 complete)
+**Total Tasks:** 24 tasks (13 complete)
 **Estimated Effort:** ~23 hours
 
 ---
 
 ## Recent Progress
 
-**08-01 API Wiring (Wave 1 - Complete)**
-- Added authApi and orderApi modules
-- Created login page with phone + SMS auth
-- Wired order list to backend API
-- Wired order confirm to backend APIs
-- Wired homepage merchants to backend with location
+**08-02 Missing Pages (Wave 2 - Complete)**
+- Created storage utility for local search history
+- Search page with history and merchant/product results
+- Payment page with WeChat Pay/Alipay method selection
+- Review page with 5-star rating and quick tags
+- Delivery tracking page with timeline visualization
+- Service list page with category filtering
 
 **08-05 Spec Selector (Wave 2 - Complete)**
 - Created SpecSelector.vue bottom-sheet popup component
@@ -60,6 +61,13 @@
 - Added price calculation based on selections
 - Integrated into merchant detail page
 - Updated cart to handle products with specifications
+
+**08-01 API Wiring (Wave 1 - Complete)**
+- Added authApi and orderApi modules
+- Created login page with phone + SMS auth
+- Wired order list to backend API
+- Wired order confirm to backend APIs
+- Wired homepage merchants to backend with location
 
 ---
 
@@ -76,4 +84,4 @@ cd backend && npx tsx src/scripts/seeder.ts
 
 ---
 
-*State updated: 2026-05-02 - Wave 2 (08-05) Complete*
+*State updated: 2026-05-02 - Wave 2 Complete (08-02, 08-05)*
