@@ -32,6 +32,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { wsService } from '@/utils/websocket'
+import { playNotificationSound, preloadNotificationSound } from '@/utils/audio'
 
 const tab = ref('pending')
 const orders = ref<any[]>([])
@@ -41,8 +42,8 @@ const filteredOrders = computed(() => orders.value.filter(o => o.status === tab.
 
 // Handler for new order notifications
 const handleNewOrder = (data: any) => {
-  // Play notification sound (vibrate for now)
-  uni.vibrateShort({ success: () => {} })
+  // Play notification sound + vibration
+  playNotificationSound()
 
   // Show toast notification
   uni.showToast({
@@ -76,6 +77,9 @@ const handleOrderStatus = (data: any) => {
 }
 
 onMounted(async () => {
+  // Preload notification sound for faster playback
+  preloadNotificationSound()
+
   orders.value = [
     { id: '1', orderNo: '20240501001', customerName: '张先生', itemsCount: 3, amount: 58.00, status: 'pending', time: '10:30' },
     { id: '2', orderNo: '20240501002', customerName: '李女士', itemsCount: 2, amount: 35.00, status: 'pending', time: '10:45' },
