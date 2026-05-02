@@ -1,5 +1,10 @@
 <template>
   <view class="page">
+    <!-- Offline banner -->
+    <view v-if="isOffline" class="offline-banner">
+      <text>网络连接已断开，部分功能不可用</text>
+    </view>
+
     <!-- 定位栏 -->
     <view class="location-bar">
       <view class="location-info" @click="chooseLocation">
@@ -140,7 +145,9 @@ import { ref, computed, onMounted } from 'vue'
 import SkeletonCard from '@/components/common/SkeletonCard.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
 import { merchantApi } from '@/api/index'
+import { checkNetworkStatus } from '@/utils/network'
 
+const isOffline = ref(false)
 const location = ref('杭州市西湖区')
 const locationCoords = ref({ lat: 30.259167, lng: 120.130833 }) // Default to Hangzhou West Lake
 const searchPlaceholder = ref('搜索商家、商品')
@@ -173,6 +180,9 @@ const categories = ref([
 const merchants = ref<any[]>([])
 
 onMounted(async () => {
+  // Check network status
+  isOffline.value = !checkNetworkStatus()
+
   // Try to get current location
   uni.getLocation({
     type: 'gcj02',
@@ -316,6 +326,15 @@ function onScrollToLower() {
   min-height: 100vh;
   background: $bg-secondary;
   padding-bottom: 20rpx;
+}
+
+/* Offline banner */
+.offline-banner {
+  background: #fff3cd;
+  padding: 12rpx 24rpx;
+  text-align: center;
+  color: #856404;
+  font-size: 24rpx;
 }
 
 /* 定位栏 */
