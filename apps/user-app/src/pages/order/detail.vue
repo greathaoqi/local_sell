@@ -79,10 +79,19 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, onUnmounted } from 'vue'
+import { wsService } from '@/utils/websocket'
 
 const order = ref<any>(null)
 const orderId = ref('')
+
+// Status update handler
+const handleStatusUpdate = (data: any) => {
+  if (data.orderId === orderId.value || data.orderId === order.value?.id) {
+    order.value = { ...order.value, status: data.status }
+    uni.showToast({ title: '订单状态更新', icon: 'none' })
+  }
+}
 
 onMounted(async () => {
   const pages = getCurrentPages()
@@ -90,6 +99,22 @@ onMounted(async () => {
   orderId.value = currentPage.$page?.options?.id || '1'
 
   await loadOrderDetail()
+
+  // Connect WebSocket and join order room
+  try {
+    await wsService.connect()
+    wsService.joinOrder(orderId.value)
+
+    // Listen for order status updates
+    wsService.onOrderStatus(handleStatusUpdate)
+  } catch (e) {
+    console.error('WebSocket connection failed:', e)
+  }
+})
+
+onUnmounted(() => {
+  wsService.leaveOrder(orderId.value)
+  wsService.off('order-status', handleStatusUpdate)
 })
 
 async function loadOrderDetail() {
