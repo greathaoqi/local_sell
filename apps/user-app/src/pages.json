@@ -35,6 +35,26 @@
     {
       "path": "pages/user/address",
       "style": { "navigationBarTitleText": "收货地址" }
+    },
+    {
+      "path": "pages/search/index",
+      "style": { "navigationBarTitleText": "搜索" }
+    },
+    {
+      "path": "pages/order/pay",
+      "style": { "navigationBarTitleText": "支付订单" }
+    },
+    {
+      "path": "pages/order/review",
+      "style": { "navigationBarTitleText": "评价订单" }
+    },
+    {
+      "path": "pages/order/track",
+      "style": { "navigationBarTitleText": "配送追踪" }
+    },
+    {
+      "path": "pages/service/list",
+      "style": { "navigationBarTitleText": "家政服务" }
     }
   ],
   "globalStyle": {
