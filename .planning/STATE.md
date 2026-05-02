@@ -26,7 +26,7 @@
 | Phase 7: UI现代化 | ✅ Complete | 100% |
 | Phase 8: 功能体验 | ✅ Complete | 100% (24/24 tasks) |
 | Phase 9: 演示数据 | ✅ Complete | 100% |
-| Phase 10: 细节打磨 | 🔄 In Progress | 25% (3/12 tasks) |
+| Phase 10: 细节打磨 | 🔄 In Progress | 58% (7/12 tasks) |
 
 ---
 
@@ -35,11 +35,11 @@
 | Plan | Objective | Tasks | Status |
 |------|-----------|-------|--------|
 | 10-01 | Image & List Performance | 3 tasks | ✅ Complete |
-| 10-02 | Cache & Network | 3 tasks | ⚪ Pending |
+| 10-02 | Cache & Network | 5 tasks | ✅ Complete |
 | 10-03 | Payment Animation | 1 task | ⚪ Pending |
 | 10-04 | Share Features | 3 tasks | ⚪ Pending |
 
-**Total Tasks:** 10 tasks (3 complete)
+**Total Tasks:** 12 tasks (8 complete)
 
 ---
 
@@ -59,6 +59,13 @@
 ---
 
 ## Recent Progress
+
+**10-02 Cache & Network (Wave 2 - Complete)**
+- Created cache utility with TTL support (1-hour, 5-minute constants)
+- Created network retry wrapper with exponential backoff
+- Applied 1-hour caching to categories API
+- Applied 5-minute caching to merchants API (location-aware keys)
+- Added offline indicator banner to homepage
 
 **10-01 Performance - Image & List (Wave 1 - Complete)**
 - Verified image lazy-load on merchant cards
@@ -119,4 +126,4 @@ cd backend && npx tsx src/scripts/seeder.ts
 
 ---
 
-*State updated: 2026-05-02 - Phase 10-01 Complete*
+*State updated: 2026-05-02 - Phase 10-02 Complete*
