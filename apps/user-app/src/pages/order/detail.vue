@@ -80,7 +80,9 @@
 
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted } from 'vue'
+import { onShow, onShareAppMessage } from '@dcloudio/uni-app'
 import { wsService } from '@/utils/websocket'
+import { shareOrder, showShareMenu } from '@/utils/share'
 
 const order = ref<any>(null)
 const orderId = ref('')
@@ -115,6 +117,28 @@ onMounted(async () => {
 onUnmounted(() => {
   wsService.leaveOrder(orderId.value)
   wsService.off('order-status', handleStatusUpdate)
+})
+
+onShow(() => {
+  // Enable share menu in WeChat Mini Program
+  showShareMenu()
+})
+
+// Define share handler for WeChat Mini Program
+onShareAppMessage(() => {
+  if (order.value) {
+    return shareOrder({
+      id: order.value.id,
+      order_no: order.value.order_no,
+      merchant_name: order.value.merchant_name,
+      merchant_id: order.value.merchant_id,
+      total_amount: order.value.total_amount
+    })
+  }
+  return {
+    title: '同城生活 - 您身边的本地生活服务平台',
+    path: '/pages/index/index'
+  }
 })
 
 async function loadOrderDetail() {
