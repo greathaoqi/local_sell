@@ -70,3 +70,48 @@ export const cartApi = {
     return request<void>(`/cart${query}`, { method: 'DELETE' })
   },
 }
+
+// 认证
+export const authApi = {
+  wxLogin: (code: string) =>
+    request<{ token: string; user: any }>('/auth/wx-login', {
+      method: 'POST',
+      body: JSON.stringify({ code })
+    }),
+
+  phoneLogin: (phone: string, code: string) =>
+    request<{ token: string; user: any }>('/auth/phone-login', {
+      method: 'POST',
+      body: JSON.stringify({ phone, code })
+    }),
+
+  sendCode: (phone: string) =>
+    request<{ message: string }>('/auth/send-code', {
+      method: 'POST',
+      body: JSON.stringify({ phone })
+    }),
+
+  me: () => request<any>('/auth/me'),
+}
+
+// 订单
+export const orderApi = {
+  list: (params?: { status?: string }) => {
+    const query = params ? '?' + new URLSearchParams(params as any).toString() : ''
+    return request<any[]>(`/orders${query}`)
+  },
+
+  detail: (id: string) => request<any>(`/orders/${id}`),
+
+  create: (data: { merchant_id: string; address_id: string; items: any[]; remark?: string }) =>
+    request<any>('/orders', { method: 'POST', body: JSON.stringify(data) }),
+
+  pay: (id: string) =>
+    request<any>(`/orders/${id}/pay`, { method: 'POST' }),
+
+  cancel: (id: string) =>
+    request<any>(`/orders/${id}/cancel`, { method: 'POST' }),
+
+  review: (id: string, data: { rating: number; review?: string }) =>
+    request<any>(`/orders/${id}/review`, { method: 'POST', body: JSON.stringify(data) }),
+}
