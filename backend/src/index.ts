@@ -3,6 +3,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import { createServer } from 'http';
 import { Server as SocketIOServer } from 'socket.io';
+import { WebSocketServer, WebSocket } from 'ws';
 import { config } from 'dotenv';
 import { pool, query } from './config/database.js';
 import { connectRedis } from './config/redis.js';
@@ -58,6 +59,56 @@ io.on('connection', (socket) => {
     console.log('Client disconnected:', socket.id);
   });
 });
+
+// Native WebSocket for mini program (Socket.io not compatible)
+const wss = new WebSocketServer({ server, path: '/ws' });
+const wsClients = new Map<WebSocket, Set<string>>();
+
+wss.on('connection', (ws) => {
+  console.log('WebSocket client connected');
+
+  if (!wsClients.has(ws)) {
+    wsClients.set(ws, new Set());
+  }
+
+  ws.on('message', (data) => {
+    try {
+      const msg = JSON.parse(data.toString());
+      if (msg.type === 'join' && msg.room) {
+        wsClients.get(ws)?.add(msg.room);
+        console.log(`Client joined room: ${msg.room}`);
+      }
+      if (msg.type === 'leave' && msg.room) {
+        wsClients.get(ws)?.delete(msg.room);
+      }
+      if (msg.type === 'ping') {
+        ws.send(JSON.stringify({ type: 'pong' }));
+      }
+    } catch (e) {
+      console.error('WebSocket message parse error:', e);
+    }
+  });
+
+  ws.on('close', () => {
+    wsClients.delete(ws);
+    console.log('WebSocket client disconnected');
+  });
+
+  ws.on('error', (error) => {
+    console.error('WebSocket error:', error);
+    wsClients.delete(ws);
+  });
+});
+
+// Broadcast function for order services to use
+export function broadcastToRoom(room: string, event: string, data: any) {
+  const message = JSON.stringify({ type: event, room, data });
+  wsClients.forEach((rooms, ws) => {
+    if (rooms.has(room) && ws.readyState === WebSocket.OPEN) {
+      ws.send(message);
+    }
+  });
+}
 
 // 导出io供其他模块使用
 export { io };
