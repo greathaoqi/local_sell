@@ -82,7 +82,12 @@
       </view>
 
       <!-- 商家列表 -->
-      <view v-else class="merchant-list">
+      <scroll-view
+        v-else
+        scroll-y
+        class="merchant-list"
+        @scrolltolower="onScrollToLower"
+      >
         <view
           class="merchant-card"
           v-for="m in merchants"
@@ -113,14 +118,19 @@
           </view>
         </view>
 
+        <!-- 加载中 -->
+        <view v-if="loadingMore" class="loading-more">
+          <text>加载中...</text>
+        </view>
+
+        <!-- 没有更多 -->
+        <view v-if="!hasMore && merchants.length > 0" class="no-more">
+          <text>没有更多了</text>
+        </view>
+
         <!-- 空状态 -->
         <EmptyState v-if="merchants.length === 0" type="search" text="附近暂无商家" buttonText="换个位置" @action="chooseLocation" />
-      </view>
-
-      <!-- 加载更多 -->
-      <view v-if="hasMore && !loading" class="load-more" @click="loadMore">
-        <text>加载更多商家</text>
-      </view>
+      </scroll-view>
     </view>
   </view>
 </template>
@@ -138,6 +148,8 @@ const sortBy = ref('distance')
 const loading = ref(true)
 const hasMore = ref(true)
 const page = ref(1)
+const pageSize = 20
+const loadingMore = ref(false)
 
 const weather = ref({ temp: '28', text: '晴' })
 
@@ -177,15 +189,24 @@ onMounted(async () => {
   })
 })
 
-async function loadMerchants() {
-  loading.value = true
+async function loadMerchants(isLoadMore = false) {
+  if (isLoadMore) {
+    loadingMore.value = true
+  } else {
+    loading.value = true
+    page.value = 1
+    hasMore.value = true
+  }
+
   try {
     const res = await merchantApi.list({
       lat: locationCoords.value.lat,
-      lng: locationCoords.value.lng
+      lng: locationCoords.value.lng,
+      page: page.value,
+      pageSize: pageSize
     })
     if (res.success && res.data?.list) {
-      merchants.value = res.data.list.map((m: any) => ({
+      const newList = res.data.list.map((m: any) => ({
         id: m.id,
         name: m.name,
         logo: m.logo || m.image_url,
@@ -198,18 +219,33 @@ async function loadMerchants() {
         discount: m.has_discount || false,
         promotion: m.promotion || ''
       }))
+
+      if (isLoadMore) {
+        merchants.value = [...merchants.value, ...newList]
+      } else {
+        merchants.value = newList
+      }
+
+      // Check if there's more data to load
+      hasMore.value = newList.length >= pageSize
+    } else {
+      hasMore.value = false
     }
   } catch (e) {
     console.error('Load merchants failed:', e)
-    // Fallback to mock data for demo
-    merchants.value = [
-      { id: '1', name: '肯德基(西湖店)', logo: '', rating: 4.8, sales: 1200, min_order_amount: 20, delivery_fee: 3, distance: '1.2', is_new: false, discount: true, promotion: '满30减5' },
-      { id: '2', name: '瑞幸咖啡(文三路店)', logo: '', rating: 4.6, sales: 800, min_order_amount: 15, delivery_fee: 0, distance: '0.8', is_new: true, discount: false },
-      { id: '3', name: '杭州小笼包(黄龙店)', logo: '', rating: 4.9, sales: 2000, min_order_amount: 10, delivery_fee: 2, distance: '0.5', is_new: false, discount: true, promotion: '新客立减10' },
-      { id: '4', name: '盒马鲜生(城西店)', logo: '', rating: 4.5, sales: 500, min_order_amount: 30, delivery_fee: 5, distance: '2.1', is_new: false, discount: false },
-    ]
+    // Fallback to mock data for demo (only on initial load)
+    if (!isLoadMore) {
+      merchants.value = [
+        { id: '1', name: '肯德基(西湖店)', logo: '', rating: 4.8, sales: 1200, min_order_amount: 20, delivery_fee: 3, distance: '1.2', is_new: false, discount: true, promotion: '满30减5' },
+        { id: '2', name: '瑞幸咖啡(文三路店)', logo: '', rating: 4.6, sales: 800, min_order_amount: 15, delivery_fee: 0, distance: '0.8', is_new: true, discount: false },
+        { id: '3', name: '杭州小笼包(黄龙店)', logo: '', rating: 4.9, sales: 2000, min_order_amount: 10, delivery_fee: 2, distance: '0.5', is_new: false, discount: true, promotion: '新客立减10' },
+        { id: '4', name: '盒马鲜生(城西店)', logo: '', rating: 4.5, sales: 500, min_order_amount: 30, delivery_fee: 5, distance: '2.1', is_new: false, discount: false },
+      ]
+    }
+    hasMore.value = false
   } finally {
     loading.value = false
+    loadingMore.value = false
   }
 }
 
@@ -263,8 +299,13 @@ function onBannerClick(banner: any) {
 }
 
 function loadMore() {
+  if (loadingMore.value || !hasMore.value) return
   page.value++
-  loadMerchants()
+  loadMerchants(true)
+}
+
+function onScrollToLower() {
+  loadMore()
 }
 </script>
 
@@ -581,5 +622,19 @@ function loadMore() {
   padding: 30rpx;
   color: $text-tertiary;
   font-size: 26rpx;
+}
+
+.loading-more {
+  text-align: center;
+  padding: 30rpx;
+  color: $text-tertiary;
+  font-size: 26rpx;
+}
+
+.no-more {
+  text-align: center;
+  padding: 30rpx;
+  color: $text-placeholder;
+  font-size: 24rpx;
 }
 </style>
