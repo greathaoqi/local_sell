@@ -195,7 +195,9 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
+import { onShow, onShareAppMessage } from '@dcloudio/uni-app'
 import SpecSelector from '@/components/common/SpecSelector.vue'
+import { shareMerchant, showShareMenu } from '@/utils/share'
 
 const merchantId = ref('')
 const merchant = ref<any>(null)
@@ -247,6 +249,27 @@ onMounted(async () => {
   const currentPage = pages[pages.length - 1] as any
   merchantId.value = currentPage.$page?.options?.id || '1'
   await loadMerchantData()
+})
+
+onShow(() => {
+  // Enable share menu in WeChat Mini Program
+  showShareMenu()
+})
+
+// Define share handler for WeChat Mini Program
+onShareAppMessage(() => {
+  if (merchant.value) {
+    return shareMerchant({
+      id: merchant.value.id,
+      name: merchant.value.name,
+      logo: merchant.value.logo,
+      image_url: merchant.value.logo
+    })
+  }
+  return {
+    title: '同城生活 - 您身边的本地生活服务平台',
+    path: '/pages/index/index'
+  }
 })
 
 async function loadMerchantData() {
@@ -432,7 +455,13 @@ function toggleFavorite() {
 }
 
 function shareShop() {
-  // TODO: 微信分享
+  // In WeChat Mini Program, share is triggered via the top-right menu
+  // Show a tip to guide users
+  uni.showToast({
+    title: '点击右上角"..."分享给好友',
+    icon: 'none',
+    duration: 2000
+  })
 }
 
 function goCheckout() {
