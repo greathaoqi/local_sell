@@ -6,12 +6,16 @@
       <text :class="{ active: tab === 'completed' }" @click="tab = 'completed'">已完成</text>
     </view>
 
-    <view class="order-list">
-      <view v-if="filteredOrders.length === 0" class="empty">
+    <scroll-view
+      scroll-y
+      class="order-list"
+      @scrolltolower="onScrollToLower"
+    >
+      <view v-if="filteredOrders.length === 0 && !loadingMore" class="empty">
         <text>暂无订单</text>
       </view>
 
-      <view v-for="o in filteredOrders" :key="o.id" class="order-item" @click="viewOrder(o.id)">
+      <view v-for="o in displayedOrders" :key="o.id" class="order-item" @click="viewOrder(o.id)">
         <view class="order-header">
           <text class="order-no">#{{ o.orderNo }}</text>
           <text class="order-time">{{ o.time }}</text>
@@ -25,20 +29,52 @@
           <button v-if="o.status === 'pending'" class="accept-btn" @click.stop="acceptOrder(o.id)">接单</button>
         </view>
       </view>
-    </view>
+
+      <!-- 加载中 -->
+      <view v-if="loadingMore" class="loading-more">
+        <text>加载中...</text>
+      </view>
+
+      <!-- 没有更多 -->
+      <view v-if="!hasMore && filteredOrders.length > 0" class="no-more">
+        <text>没有更多了</text>
+      </view>
+    </scroll-view>
   </view>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { wsService } from '@/utils/websocket'
 import { playNotificationSound, preloadNotificationSound } from '@/utils/audio'
 
 const tab = ref('pending')
 const orders = ref<any[]>([])
 
+// Pagination state
+const pageSize = 20
+const currentPage = ref(1)
+const hasMore = ref(true)
+const loadingMore = ref(false)
+
 const pendingCount = computed(() => orders.value.filter(o => o.status === 'pending').length)
 const filteredOrders = computed(() => orders.value.filter(o => o.status === tab.value))
+
+// Paginated display - client-side slicing
+const displayedOrders = computed(() => {
+  return filteredOrders.value.slice(0, currentPage.value * pageSize)
+})
+
+// Check if there's more to load
+const checkHasMore = () => {
+  hasMore.value = displayedOrders.value.length < filteredOrders.value.length
+}
+
+// Reset pagination when tab changes
+watch(tab, () => {
+  currentPage.value = 1
+  checkHasMore()
+})
 
 // Handler for new order notifications
 const handleNewOrder = (data: any) => {
@@ -87,6 +123,9 @@ onMounted(async () => {
     { id: '4', orderNo: '20240501004', customerName: '赵女士', itemsCount: 5, amount: 88.00, status: 'completed', time: '08:00' },
   ]
 
+  // Initialize hasMore check
+  checkHasMore()
+
   // Get merchant ID from storage and connect WebSocket
   const merchantId = uni.getStorageSync('merchantId') || 'demo-merchant'
   try {
@@ -118,6 +157,17 @@ function acceptOrder(id: string) {
 
 function viewOrder(id: string) {
   uni.showToast({ title: '订单详情功能开发中', icon: 'none' })
+}
+
+function onScrollToLower() {
+  if (loadingMore.value || !hasMore.value) return
+  loadingMore.value = true
+  // Simulate async loading
+  setTimeout(() => {
+    currentPage.value++
+    checkHasMore()
+    loadingMore.value = false
+  }, 300)
 }
 </script>
 
@@ -215,5 +265,19 @@ function viewOrder(id: string) {
   font-size: 24rpx;
   padding: 12rpx 32rpx;
   border-radius: 8rpx;
+}
+
+.loading-more {
+  text-align: center;
+  padding: 30rpx;
+  color: #999;
+  font-size: 26rpx;
+}
+
+.no-more {
+  text-align: center;
+  padding: 30rpx;
+  color: #ccc;
+  font-size: 24rpx;
 }
 </style>
