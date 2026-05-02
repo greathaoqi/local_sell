@@ -1,3 +1,6 @@
+import { getCache, setCache, CACHE_TTL_1HOUR, CACHE_TTL_5MIN } from '@/utils/cache'
+import { withRetry, checkNetworkStatus } from '@/utils/network'
+
 const BASE_URL = 'http://192.168.20.56:9000/api'
 
 interface ApiResponse<T = unknown> {
@@ -24,14 +27,62 @@ async function request<T>(url: string, options?: RequestInit): Promise<ApiRespon
 
 // 分类
 export const categoryApi = {
-  list: () => request<any[]>('/categories'),
+  list: async () => {
+    // Try cache first
+    const cacheKey = 'categories'
+    const cached = getCache<any[]>(cacheKey)
+    if (cached) {
+      return { success: true, data: cached }
+    }
+
+    // Check network
+    if (!checkNetworkStatus()) {
+      return { success: false, error: '网络连接已断开' }
+    }
+
+    // Fetch with retry
+    const result = await withRetry(() => request<any[]>('/categories'))
+
+    // Cache the result (1 hour TTL)
+    if (result.success && result.data) {
+      setCache(cacheKey, result.data, CACHE_TTL_1HOUR)
+    }
+
+    return result
+  },
 }
 
 // 商家
 export const merchantApi = {
-  list: (params?: { category_id?: string; keyword?: string; lat?: number; lng?: number }) => {
+  list: async (params?: { category_id?: string; keyword?: string; lat?: number; lng?: number }) => {
+    // Build cache key from params
+    const cacheKey = `merchants_${params?.lat || 0}_${params?.lng || 0}_${params?.category_id || ''}_${params?.keyword || ''}`
+
+    // Try cache first (but skip if searching)
+    if (!params?.keyword) {
+      const cached = getCache<{ list: any[]; total: number }>(cacheKey)
+      if (cached) {
+        return { success: true, data: cached }
+      }
+    }
+
+    // Check network
+    if (!checkNetworkStatus()) {
+      return { success: false, error: '网络连接已断开' }
+    }
+
+    // Fetch with retry
     const query = new URLSearchParams(params as any).toString()
-    return request<{ list: any[]; total: number }>(`/merchants?${query}`)
+    const result = await withRetry(() =>
+      request<{ list: any[]; total: number }>(`/merchants?${query}`)
+    )
+
+    // Cache for 5 minutes (skip if searching)
+    if (!params?.keyword && result.success && result.data) {
+      setCache(cacheKey, result.data, CACHE_TTL_5MIN)
+    }
+
+    return result
   },
   detail: (id: string) => request<any>(`/merchants/${id}`),
 }
