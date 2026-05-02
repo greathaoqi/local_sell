@@ -40,7 +40,7 @@
         @click="goCategory(cat.id)"
       >
         <view class="category-icon-wrap">
-          <image :src="cat.icon" class="category-icon" />
+          <text class="category-emoji">{{ cat.icon }}</text>
         </view>
         <text class="category-name">{{ cat.name }}</text>
       </view>
@@ -89,7 +89,7 @@
           :key="m.id"
           @click="goMerchantDetail(m.id)"
         >
-          <image :src="m.logo || '/static/default-shop.png'" class="merchant-logo" lazy-load />
+          <image :src="m.logo || 'https://via.placeholder.com/160/f5f5f5/999999?text=%F0%9F%8F%AA'" class="merchant-logo" lazy-load />
           <view class="merchant-info">
             <view class="merchant-header">
               <text class="merchant-name">{{ m.name }}</text>
@@ -129,8 +129,10 @@
 import { ref, computed, onMounted } from 'vue'
 import SkeletonCard from '@/components/common/SkeletonCard.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
+import { merchantApi } from '@/api/index'
 
 const location = ref('杭州市西湖区')
+const locationCoords = ref({ lat: 30.259167, lng: 120.130833 }) // Default to Hangzhou West Lake
 const searchPlaceholder = ref('搜索商家、商品')
 const sortBy = ref('distance')
 const loading = ref(true)
@@ -140,44 +142,96 @@ const page = ref(1)
 const weather = ref({ temp: '28', text: '晴' })
 
 const banners = ref([
-  { id: '1', image: '/static/banner1.png', link: '' },
-  { id: '2', image: '/static/banner2.png', link: '' },
-  { id: '3', image: '/static/banner3.png', link: '' },
+  { id: '1', image: 'https://via.placeholder.com/750x280/1890ff/ffffff?text=%E5%90%8C%E5%9F%8E%E7%94%9F%E6%B4%BB', link: '' },
+  { id: '2', image: 'https://via.placeholder.com/750x280/ff9500/ffffff?text=%E6%96%B0%E4%BA%BA%E4%B8%93%E4%BA%AB%E7%A6%8F%E5%88%A9', link: '' },
+  { id: '3', image: 'https://via.placeholder.com/750x280/52c41a/ffffff?text=%E9%99%90%E6%97%B6%E7%89%B9%E6%83%A0', link: '' },
 ])
 
 const categories = ref([
-  { id: '1', name: '美食', icon: '/static/cat-food.png' },
-  { id: '2', name: '超市', icon: '/static/cat-shop.png' },
-  { id: '3', name: '生鲜', icon: '/static/cat-fresh.png' },
-  { id: '4', name: '医药', icon: '/static/cat-health.png' },
-  { id: '5', name: '鲜花', icon: '/static/cat-flower.png' },
-  { id: '6', name: '家政', icon: '/static/cat-home.png' },
-  { id: '7', name: '洗衣', icon: '/static/cat-clean.png' },
-  { id: '8', name: '更多', icon: '/static/cat-more.png' },
+  { id: '1', name: '美食', icon: '🍔' },
+  { id: '2', name: '超市', icon: '🛒' },
+  { id: '3', name: '生鲜', icon: '🥬' },
+  { id: '4', name: '医药', icon: '💊' },
+  { id: '5', name: '鲜花', icon: '💐' },
+  { id: '6', name: '家政', icon: '🏠' },
+  { id: '7', name: '洗衣', icon: '🧺' },
+  { id: '8', name: '更多', icon: '📋' },
 ])
 
 const merchants = ref<any[]>([])
 
 onMounted(async () => {
-  await loadMerchants()
+  // Try to get current location
+  uni.getLocation({
+    type: 'gcj02',
+    success: (loc) => {
+      locationCoords.value = { lat: loc.latitude, lng: loc.longitude }
+    },
+    complete: () => {
+      loadMerchants()
+    },
+    fail: () => {
+      // Use default location if failed
+      loadMerchants()
+    }
+  })
 })
 
 async function loadMerchants() {
   loading.value = true
-  // TODO: 调用API
-  merchants.value = [
-    { id: '1', name: '肯德基(西湖店)', logo: '', rating: 4.8, sales: 1200, min_order_amount: 20, delivery_fee: 3, distance: 1.2, is_new: false, discount: true, promotion: '满30减5' },
-    { id: '2', name: '瑞幸咖啡(文三路店)', logo: '', rating: 4.6, sales: 800, min_order_amount: 15, delivery_fee: 0, distance: 0.8, is_new: true, discount: false },
-    { id: '3', name: '杭州小笼包(黄龙店)', logo: '', rating: 4.9, sales: 2000, min_order_amount: 10, delivery_fee: 2, distance: 0.5, is_new: false, discount: true, promotion: '新客立减10' },
-    { id: '4', name: '盒马鲜生(城西店)', logo: '', rating: 4.5, sales: 500, min_order_amount: 30, delivery_fee: 5, distance: 2.1, is_new: false, discount: false },
-  ]
-  loading.value = false
+  try {
+    const res = await merchantApi.list({
+      lat: locationCoords.value.lat,
+      lng: locationCoords.value.lng
+    })
+    if (res.success && res.data?.list) {
+      merchants.value = res.data.list.map((m: any) => ({
+        id: m.id,
+        name: m.name,
+        logo: m.logo || m.image_url,
+        rating: m.rating || 4.5,
+        sales: m.monthly_sales || m.sales || 0,
+        min_order_amount: m.min_order_amount || 0,
+        delivery_fee: m.delivery_fee || 0,
+        distance: m.distance ? (m.distance / 1000).toFixed(1) : '-',
+        is_new: m.is_new || false,
+        discount: m.has_discount || false,
+        promotion: m.promotion || ''
+      }))
+    }
+  } catch (e) {
+    console.error('Load merchants failed:', e)
+    // Fallback to mock data for demo
+    merchants.value = [
+      { id: '1', name: '肯德基(西湖店)', logo: '', rating: 4.8, sales: 1200, min_order_amount: 20, delivery_fee: 3, distance: '1.2', is_new: false, discount: true, promotion: '满30减5' },
+      { id: '2', name: '瑞幸咖啡(文三路店)', logo: '', rating: 4.6, sales: 800, min_order_amount: 15, delivery_fee: 0, distance: '0.8', is_new: true, discount: false },
+      { id: '3', name: '杭州小笼包(黄龙店)', logo: '', rating: 4.9, sales: 2000, min_order_amount: 10, delivery_fee: 2, distance: '0.5', is_new: false, discount: true, promotion: '新客立减10' },
+      { id: '4', name: '盒马鲜生(城西店)', logo: '', rating: 4.5, sales: 500, min_order_amount: 30, delivery_fee: 5, distance: '2.1', is_new: false, discount: false },
+    ]
+  } finally {
+    loading.value = false
+  }
 }
 
 function chooseLocation() {
   uni.chooseLocation({
     success: (res) => {
       location.value = res.name || '杭州市'
+      locationCoords.value = { lat: res.latitude, lng: res.longitude }
+      loadMerchants()
+    },
+    fail: () => {
+      // Fallback to current location
+      uni.getLocation({
+        type: 'gcj02',
+        success: (loc) => {
+          locationCoords.value = { lat: loc.latitude, lng: loc.longitude }
+          loadMerchants()
+        },
+        fail: () => {
+          uni.showToast({ title: '获取位置失败', icon: 'none' })
+        }
+      })
     }
   })
 }
@@ -346,6 +400,10 @@ function loadMore() {
 .category-icon {
   width: 48rpx;
   height: 48rpx;
+}
+
+.category-emoji {
+  font-size: 44rpx;
 }
 
 .category-name {
