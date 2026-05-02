@@ -1,7 +1,7 @@
 import { OrderModel, type Order, type OrderStatus } from '../models/order.js';
 import { PaymentModel } from '../models/payment.js';
 import { CartModel } from '../models/cart.js';
-import { io } from '../index.js';
+import { io, broadcastToRoom } from '../index.js';
 import type { ApiResponse } from '../types/index.js';
 
 export const OrderService = {
@@ -22,6 +22,9 @@ export const OrderService = {
 
       // 清空购物车
       await CartModel.clearByUserAndMerchant(userId, data.merchant_id);
+
+      // 通知商家有新订单
+      this.pushNewOrder(data.merchant_id, order);
 
       return { success: true, data: order, message: '订单创建成功' };
     } catch (err: any) {
@@ -123,7 +126,16 @@ export const OrderService = {
   },
 
   pushOrderStatus(orderId: string, status: OrderStatus, data?: any) {
+    // Socket.io for web admin
     io.to(`order:${orderId}`).emit('order-status', {
+      orderId,
+      status,
+      timestamp: new Date().toISOString(),
+      ...data,
+    });
+
+    // Native WebSocket for mini program
+    broadcastToRoom(`order:${orderId}`, 'order-status', {
       orderId,
       status,
       timestamp: new Date().toISOString(),
@@ -132,6 +144,17 @@ export const OrderService = {
   },
 
   pushNewOrder(merchantId: string, order: Order) {
+    // Socket.io for web admin
     io.to(`merchant:${merchantId}`).emit('new-order', order);
+
+    // Native WebSocket for mini program
+    broadcastToRoom(`merchant:${merchantId}`, 'new-order', {
+      orderId: order.id,
+      orderNo: order.order_no,
+      amount: order.total_amount,
+      customerName: order.delivery_address?.name || '顾客',
+      itemsCount: order.items?.length || 0,
+      status: order.status,
+    });
   },
 };
