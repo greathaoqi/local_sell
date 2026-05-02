@@ -1,15 +1,15 @@
 # Project State
 
 **Project:** 同城生活服务平台（Eleme Local）
-**Updated:** 2026-05-01
+**Updated:** 2026-05-02
 
 ---
 
 ## Current Status
 
 **Milestone:** v1.1 - 产品演示就绪版
-**Phase:** Phase 7-9 Complete ✅
-**Status:** Demo Ready
+**Phase:** Phase 8 - 功能体验优化
+**Status:** In Progress - Wave 1 Complete
 
 ---
 
@@ -24,23 +24,35 @@
 | Phase 5: 商家端 | ✅ Complete | 100% |
 | Phase 6: 管理后台 | ✅ Complete | 100% |
 | Phase 7: UI现代化 | ✅ Complete | 100% |
-| Phase 8: 功能体验 | 🔵 Partial | 50% |
+| Phase 8: 功能体验 | 🔵 In Progress | 21% (5/24 tasks) |
 | Phase 9: 演示数据 | ✅ Complete | 100% |
 | Phase 10: 细节打磨 | ⚪ Pending | 0% |
 
 ---
 
-## Completed Work
+## Phase 8 Plans
 
-### M001 - MVP (Phase 1-6) ✅
-- 完整后端API (40+ endpoints)
-- 用户端/商家端/管理后台基础功能
-- Docker环境配置
+| Plan | Objective | Tasks | Status |
+|------|-----------|-------|--------|
+| 08-01 | API Wiring | 5 tasks | ✅ Complete |
+| 08-02 | Missing Pages | 6 tasks | Next |
+| 08-05 | Spec Selector | 3 tasks | Pending |
+| 08-03 | WebSocket | 6 tasks | Pending |
+| 08-04 | Voice Notification | 4 tasks | Pending |
 
-### M002 - v1.1 演示版 (Phase 7-9) ✅
-- UI现代化（色彩体系、骨架屏、空状态）
-- 首页/商家详情/订单页面重构
-- 演示数据Seeder（10商家+商品）
+**Total Tasks:** 24 tasks (5 complete)
+**Estimated Effort:** ~23 hours
+
+---
+
+## Recent Progress
+
+**08-01 API Wiring (Wave 1 - Complete)**
+- Added authApi and orderApi modules
+- Created login page with phone + SMS auth
+- Wired order list to backend API
+- Wired order confirm to backend APIs
+- Wired homepage merchants to backend with location
 
 ---
 
@@ -57,11 +69,4 @@ cd backend && npx tsx src/scripts/seeder.ts
 
 ---
 
-## Next Steps
-
-1. 启动服务: `docker-compose up -d && pnpm dev:backend && pnpm dev:admin`
-2. 访问管理后台: http://192.168.20.56:5173
-3. 使用演示账号登录
-
----
-*State updated: 2026-05-01 - Demo Ready*
+*State updated: 2026-05-02 - Wave 1 Complete*
